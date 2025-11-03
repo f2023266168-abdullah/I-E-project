@@ -1,0 +1,104 @@
+/* Base Styling for Slider View */
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    background-color: #f4f4f4;
+}
+
+.comparison-container {
+    position: relative;
+    width: 90vw;
+    max-width: 400px; /* Constrain for mobile view */
+    height: 60vw;
+    max-height: 300px;
+    overflow: hidden;
+    cursor: ew-resize;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    border-radius: 8px;
+}
+
+/* Common Image Layer Styles */
+.image-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.image-layer img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* Ensures images cover the container */
+}
+
+/* Specific Style for the 'THEN' image to be on top and clipped */
+.then-image {
+    width: 50%; /* Start clip at 50% (controlled by JS) */
+}
+
+.label {
+    position: absolute;
+    top: 10px;
+    padding: 5px 10px;
+    background-color: rgba(161, 65, 65, 0.8); /* Heritage Red */
+    color: white;
+    font-size: 0.8em;
+    font-weight: bold;
+    border-radius: 3px;
+    z-index: 2;
+}
+
+.now-image .label {
+    right: 10px;
+    background-color: rgba(42, 111, 42, 0.8); /* Contrast Green */
+}
+
+.then-image .label {
+    left: 10px;
+}
+
+/* Slider Handle */
+.slider-handle {
+    position: absolute;
+    top: 0;
+    left: 50%; /* Start at center (controlled by JS) */
+    width: 30px;
+    height: 100%;
+    transform: translateX(-50%);
+    background-color: transparent;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none; /* Allows click through the transparent background */
+}
+
+.slider-handle i {
+    background-color: white;
+    color: #A14141;
+    border: 3px solid #A14141;
+    border-radius: 50%;
+    padding: 8px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+    pointer-events: all; /* Make the icon itself draggable */
+}
+
+.prompt-text {
+    margin-top: 20px;
+    color: #555;
+    font-size: 1em;
+    text-align: center;
+}
+
+.back-link {
+    margin-top: 15px;
+    text-decoration: none;
+    color: #007bff;
+    font-weight: bold;
+}

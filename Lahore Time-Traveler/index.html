@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lahore Time Traveler: Responsive Prototype</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <style>
+        /* Base Mobile-First Styles (Default for screens up to 450px) */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+            color: #333;
+            /* Simulate mobile screen size by default */
+            max-width: 450px; 
+            margin: 0 auto;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        .screen {
+            display: none; 
+            padding-bottom: 70px;
+            min-height: 100vh;
+            background-color: #f4f4f4;
+        }
+
+        .screen.active {
+            display: block; 
+        }
+
+        /* Base element styling */
+        section { padding: 15px; margin-bottom: 10px; background-color: white; }
+        h2 { color: #A14141; border-bottom: 2px solid #eee; padding-bottom: 5px; margin-top: 0; }
+        .page-header { background-color: #A14141; color: white; padding: 15px; text-align: center; position: relative;}
+        .location-header { display: flex; justify-content: space-between; align-items: center; padding: 15px; background-color: #A14141; color: white; position: relative;}
+        .status-offline { font-size: 0.8em; color: #ffd700; }
+        .lang-toggle { cursor: pointer; font-size: 0.8em; padding: 5px 10px; border: 1px solid white; border-radius: 5px; background-color: rgba(255, 255, 255, 0.2); }
+        
+        /* --- Global Navigation --- */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            max-width: 450px; /* Constrain on smaller screens */
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background-color: white;
+            border-top: 1px solid #ddd;
+            box-shadow: 0 -2px 5px rgba(0,0,0,0.1);
+            height: 60px;
+            z-index: 100;
+        }
+        .bottom-nav a {
+            display: flex; flex-direction: column; align-items: center; text-decoration: none;
+            color: #999; font-size: 0.75em; padding: 5px; transition: color 0.2s;
+        }
+        .bottom-nav a i { font-size: 1.4em; margin-bottom: 3px; }
+        .bottom-nav a.active { color: #A14141; }
+
+        /* --- Detail Screen Specifics --- */
+        .image-hero img { width: 100%; height: auto; display: block; }
+        .audio-mode h3 { color: #2a6f2a; margin-top: 0; }
+        .audio-player { display: flex; align-items: center; gap: 10px; }
+        .play-btn { background-color: #2a6f2a; color: white; border: none; border-radius: 50%; width: 40px; height: 40px; font-size: 1.1em; cursor: pointer; flex-shrink: 0; }
+        .progress-bar-container { flex-grow: 1; height: 8px; background-color: #e0e0e0; border-radius: 4px; overflow: hidden; }
+        .progress-bar { width: 40%; height: 100%; background-color: #2a6f2a; }
+        .gallery-carousel { display: flex; overflow-x: scroll; gap: 10px; padding: 10px 0; }
+        .carousel-item { flex-shrink: 0; width: 250px; height: 150px; background-color: #eee; border-radius: 8px; overflow: hidden; cursor: pointer; text-align: center; display: flex; justify-content: center; align-items: center; text-decoration: none; color: #666; font-weight: bold; }
+        .review-btn { background-color: #007bff; color: white; padding: 8px 15px; border: none; border-radius: 5px; cursor: pointer; margin-top: 10px; }
+
+
+        /* --- Discover Screen Specifics --- */
+        .map-placeholder { height: 180px; background-color: #e8e8e8; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+        .map-img-placeholder { padding: 15px; background-color: #ccc; width: 90%; height: 80px; border-radius: 8px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        .map-link { font-size: 0.9em; color: #A14141; text-decoration: none; font-weight: bold; }
+        .travel-form label { display: block; font-weight: bold; margin-top: 10px; margin-bottom: 5px; }
+        .travel-form select, .travel-form input[type="text"] { width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; }
+        .checkbox-group { padding: 5px 10px; border: 1px solid #eee; border-radius: 5px; }
+        .generate-btn { width: 100%; padding: 12px; background-color: #2a6f2a; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 1em; margin-top: 15px; }
+
+        /* --- Journal Screen Specifics --- */
+        .badges-section { text-align: center; }
+        .badge-grid { display: flex; flex-wrap: wrap; justify-content: space-around; padding: 10px 0; }
+        .badge { text-align: center; width: 80px; padding: 5px; border-radius: 5px; margin: 5px; }
+        .badge i { font-size: 2.5em; padding: 10px; }
+        .badge.unlocked { background-color: #f9f9f9; box-shadow: 0 0 5px rgba(0,0,0,0.1); }
+        .badge.locked i { color: #ccc !important; }
+        .badge.locked p { color: #999; font-style: italic; }
+        .journal-entry { border: 1px solid #ddd; border-radius: 8px; padding: 10px; margin-bottom: 15px; }
+        .entry-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+        .journal-entry h3 { margin: 0; color: #333; }
+        .entry-date { font-size: 0.8em; color: #888; }
+        .entry-photo { width: 100%; height: auto; max-height: 150px; object-fit: cover; margin: 8px 0; border-radius: 4px; }
+        .entry-tags span { background-color: #e6f3ff; color: #007bff; padding: 3px 6px; border-radius: 12px; font-size: 0.7em; }
+        .add-journal-btn { width: 100%; padding: 12px; background-color: #2a6f2a; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 1em; }
+
+        /* --- Chatbot Screen Specifics --- */
+        .chat-window { height: 400px; overflow-y: auto; padding: 10px; background-color: #f9f9f9; border-radius: 8px; margin-bottom: 10px; }
+        .message { margin: 10px 0; display: flex; }
+        .message p { padding: 10px 15px; border-radius: 15px; max-width: 80%; line-height: 1.4; margin: 0; }
+        .message.bot { justify-content: flex-start; }
+        .message.bot p { background-color: #e0e0e0; color: #333; border-top-left-radius: 0; }
+        .message.user { justify-content: flex-end; }
+        .message.user p { background-color: #A14141; color: white; border-top-right-radius: 0; }
+        .chat-input { display: flex; padding: 10px 0; background-color: white; border-top: 1px solid #ddd; }
+        .text-input { flex-grow: 1; padding: 10px; border: 1px solid #ddd; border-radius: 20px; margin-right: 10px; outline: none; }
+        .send-btn { background-color: #A14141; color: white; border: none; border-radius: 50%; width: 40px; height: 40px; font-size: 1em; cursor: pointer; flex-shrink: 0; }
+
+        /* --- Then & Now Slider Styles --- */
+        .comparison-container {
+            position: relative;
+            width: 90vw;
+            max-width: 400px;
+            height: 60vw;
+            max-height: 300px;
+            overflow: hidden;
+            cursor: ew-resize;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            margin: 20px auto;
+        }
+        .image-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+        .image-layer img { width: 100%; height: 100%; object-fit: cover; }
+        .then-image { width: 50%; } 
+        .slider-handle { position: absolute; top: 0; left: 50%; width: 30px; height: 100%; transform: translateX(-50%); background-color: transparent; z-index: 3; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+        .slider-handle i { background-color: white; color: #A14141; border: 3px solid #A14141; border-radius: 50%; padding: 8px; box-shadow: 0 0 10px rgba(0, 0, 0, 0.5); pointer-events: all; }
+        .label { position: absolute; top: 10px; padding: 5px 10px; background-color: rgba(161, 65, 65, 0.8); color: white; font-size: 0.8em; font-weight: bold; border-radius: 3px; z-index: 2; }
+        .now-image .label { right: 10px; background-color: rgba(42, 111, 42, 0.8); }
+        .then-image .label { left: 10px; }
+        .slider-wrapper {
+            display: none; 
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: white;
+            z-index: 101;
+            overflow-y: auto;
+            align-items: center;
+            flex-direction: column;
+            justify-content: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .slider-wrapper.visible { display: flex; }
+
+
+        /* ========================================================================= */
+        /* RESPONSIVENESS (MEDIA QUERIES)                          */
+        /* ========================================================================= */
+
+        @media (min-width: 768px) {
+            /* TABLET & DESKTOP OPTIMIZATIONS */
+            
+            /* 1. Remove Mobile Constraints (Allow content to expand) */
+            body {
+                max-width: none;
+                margin: 0;
+                box-shadow: none;
+                background-color: #f0f0f0; 
+            }
+
+            .app-container-wrapper {
+                /* Centralize the core content view */
+                max-width: 900px;
+                margin: 0 auto;
+                box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+                background-color: white;
+                min-height: 100vh;
+            }
+            
+            .screen {
+                padding-bottom: 20px; 
+            }
+
+            /* 2. Responsive Layout Adjustments */
+            
+            /* Discovery Screen: Generator in two columns */
+            .generator-section .travel-form {
+                display: grid;
+                grid-template-columns: 1fr 1fr; 
+                gap: 20px;
+                align-items: end;
+            }
+            .travel-form label { grid-column: 1 / 2; }
+            .travel-form #duration { grid-column: 1 / 2; }
+            .checkbox-group { grid-column: 2 / 3; grid-row: 1 / span 3; } 
+            .travel-form #start-point { grid-column: 1 / 2; }
+            .generate-btn { grid-column: 1 / 3; margin-top: 0; } 
+
+            /* Detail Screen: Side-by-side content */
+            .detail-flex {
+                display: flex;
+                gap: 20px;
+            }
+            .audio-mode {
+                flex: 1; 
+            }
+            .reviews-placeholder {
+                flex: 1; 
+                align-self: flex-start;
+            }
+            
+            /* Journal Screen: Larger badges, better spacing */
+            .badge-grid {
+                justify-content: start;
+                gap: 30px;
+            }
+            .badge {
+                width: 100px;
+            }
+
+            /* 3. Navigation Hiding/Adjustment */
+            .bottom-nav {
+                display: none; 
+            }
+            
+            /* Add desktop navigation links (top right) */
+            .desktop-nav {
+                display: block;
+                position: absolute;
+                top: 25px;
+                right: 20px;
+                z-index: 100;
+            }
+
+            .desktop-nav a {
+                text-decoration: none;
+                color: white;
+                padding: 8px 15px;
+                margin-left: 10px;
+                border-radius: 5px;
+                font-weight: bold;
+                transition: background-color 0.2s;
+            }
+            .desktop-nav a.active {
+                background-color: rgba(255, 255, 255, 0.2);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container-wrapper"> 
+        
+        <div class="screen active" id="discover-screen">
+            <header class="page-header">
+                <h1>Discover Lahore ✨</h1>
+            </header>
+
+            <section class="map-placeholder">
+                <h2>Interactive Heritage Map</h2>
+                <div class="map-img-placeholder">
+                    <p>Map Placeholder - Clickable Pins Link to Detail Page</p>
+                    <a href="#" onclick="showScreen('detail-screen'); return false;" class="map-link">Tap for Lahore Fort Detail</a>
+                </div>
+            </section>
+
+            <section class="generator-section">
+                <h2>Custom Travel Plan Generator 🚀</h2>
+                <form class="travel-form">
+                    <label for="duration">Duration:</label>
+                    <select id="duration" name="duration">
+                        <option value="2h">2 Hours</option>
+                        <option value="4h">Half Day (4 Hours)</option>
+                        <option value="8h">Full Day (8+ Hours)</option>
+                    </select>
+                    <label>Interests:</label>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="mughal" name="interest" checked> <label for="mughal">Mughal History</label><br>
+                        <input type="checkbox" id="garden" name="interest"> <label for="garden">Gardens & Parks</label><br>
+                        <input type="checkbox" id="food" name="interest"> <label for="food">Local Food Stops</label>
+                    </div>
+                    <label for="start-point">Starting Location:</label>
+                    <input type="text" id="start-point" placeholder="e.g., Your Hotel or Lahore Fort">
+                    <button type="submit" class="generate-btn"><i class="fas fa-route"></i> Generate Plan</button>
+                </form>
+            </section>
+            
+            <section class="tips-section">
+                <h2>Hotspot Tips</h2>
+                <p>Check the **User Reviews & Tips Section** on the Detail page for real-time advice!</p>
+            </section>
+        </div>
+
+        <div class="screen" id="detail-screen">
+            <header class="location-header">
+                <h1 id="site-name" data-en="Lahore Fort" data-ur="قلعہ لاہور">Lahore Fort</h1>
+                <div class="lang-toggle" onclick="toggleLanguage()">
+                    <span id="lang-text">URDU | **ENGLISH**</span>
+                </div>
+            </header>
+
+            <div class="image-hero">
+                <img src="https://i.imgur.com/83pQ8qR.jpeg" alt="Current view of Lahore Fort">
+            </div>
+            
+            <div class="detail-flex"> <section class="audio-mode">
+                    <h3><i class="fas fa-headphones"></i> Audio Story Mode</h3>
+                    <div class="audio-player">
+                        <button class="play-btn"><i class="fas fa-play"></i></button>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar"></div>
+                        </div>
+                        <span class="duration">3:45</span>
+                    </div>
+                </section>
+
+                <section class="reviews-placeholder">
+                    <h2>⭐ User Reviews & Tips</h2>
+                    <div class="review-summary">
+                        <p>"**Tip:** Visit the Sheesh Mahal first thing in the morning to beat the rush." - A. Khan (4.5/5 Rating)</p>
+                        <p>"The security queue can be long on Sundays. Plan for an extra 20 minutes!" - F. Raja</p>
+                    </div>
+                    <button class="review-btn"><i class="fas fa-pen"></i> Share Your Tip</button>
+                </section>
+            </div>
+            
+            <section class="info-block">
+                <h2>History & Significance</h2>
+                <p id="description">
+                    The Lahore Fort, known locally as Shahi Qila, is a citadel in the city of Lahore, Pakistan. The fortress is located at the northern end of the Walled City of Lahore, and is widely regarded as one of the most beautiful and significant architectural wonders of the Mughal Empire.
+                </p>
+            </section>
+
+            <hr>
+
+            <section class="gallery-placeholder">
+                <h2>📸 Then & Now Gallery</h2>
+                <div class="gallery-carousel">
+                    <a href="#" onclick="showSlider(); return false;" class="carousel-item">
+                        <div class="comparison-image">
+                            <p>Tap for Interactive Comparison</p>
+                        </div>
+                    </a>
+                </div>
+            </section>
+            
+        </div>
+
+        <div class="screen" id="journal-screen">
+            <header class="page-header">
+                <h1>My Tourist Journal 📝</h1>
+            </header>
+
+            <section class="badges-section">
+                <h2>🏆 Achievement Badges (2/6 Unlocked)</h2>
+                <div class="badge-grid">
+                    <div class="badge unlocked"> <i class="fas fa-city" style="color:#FFD700;"></i> <p>Walled City Explorer</p> </div>
+                    <div class="badge unlocked"> <i class="fas fa-leaf" style="color:#2a6f2a;"></i> <p>Garden Guru</p> </div>
+                    <div class="badge locked"> <i class="fas fa-crown"></i> <p>Mughal Master</p> </div>
+                    <div class="badge locked"> <i class="fas fa-camera"></i> <p>History Photographer</p> </div>
+                </div>
+            </section>
+
+            <hr>
+
+            <section class="journal-entries">
+                <h2>Recent Memories</h2>
+                <div class="journal-entry">
+                    <div class="entry-header">
+                        <h3>Lahore Fort Visit</h3>
+                        <span class="entry-date">Oct 28, 2025</span>
+                    </div>
+                    <img src="https://i.imgur.com/gK1qH0d.jpeg" alt="Lahore Fort picture" class="entry-photo">
+                    <p>The **Sheesh Mahal** was absolutely stunning, but the crowds were heavy around noon. I recommend the Audio Story—it made the history come alive!</p>
+                    <div class="entry-tags">
+                        <span>#Architecture</span> <span>#MustSee</span>
+                    </div>
+                </div>
+
+                <div class="journal-entry">
+                    <div class="entry-header">
+                        <h3>Shalimar Gardens Sunset</h3>
+                        <span class="entry-date">Oct 27, 2025</span>
+                    </div>
+                    <p>Perfect evening walk. The fountains were beautiful. Next time, I'll bring a picnic!</p>
+                </div>
+                
+                <button class="add-journal-btn"><i class="fas fa-plus"></i> Add New Memory</button>
+            </section>
+        </div>
+        
+        <div class="screen" id="chatbot-screen">
+            <header class="page-header">
+                <h1>LahoreBot 🤖</h1>
+                <p class="status-offline"><i class="fas fa-wifi"></i> Offline Mode Active</p>
+            </header>
+
+            <div class="chat-window">
+                <div class="message bot">
+                    <p>Hello! I'm LahoreBot. I can answer common questions about Lahore's historical sites, even without internet access. Try asking about opening hours or directions!</p>
+                </div>
+                <div class="message user">
+                    <p>What are the best timings to visit the Badshahi Mosque?</p>
+                </div>
+                <div class="message bot">
+                    <p>The **Badshahi Mosque** is generally open from sunrise to sunset. However, visitor entry is **restricted** during prayer times (around 5 times per day). It's best to visit early morning or late afternoon.</p>
+                </div>
+            </div>
+
+            <div class="chat-input">
+                <input type="text" placeholder="Ask LahoreBot a question..." class="text-input">
+                <button class="send-btn"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div> <div class="slider-wrapper" id="slider-screen">
+        <div class="comparison-container">
+            <div class="image-layer now-image">
+                <img src="https://i.imgur.com/83pQ8qR.jpeg" alt="Lahore Fort - Current">
+                <div class="label">NOW (2025)</div>
+            </div>
+            <div class="image-layer then-image">
+                 <img src="https://i.imgur.com/w9UoY3b.jpeg" alt="Lahore Fort - Historical">
+                <div class="label">THEN (1890)</div>
+            </div>
+            <div class="slider-handle">
+                <i class="fas fa-arrows-left-right"></i>
+            </div>
+        </div>
+        <h2 style="color:#A14141;">Drag the slider to visualize the change!</h2>
+        <a href="#" onclick="hideSlider(); return false;" style="margin-top: 15px; color:#007bff; text-decoration: none; font-weight: bold;"><i class="fas fa-arrow-left"></i> Back to Detail</a>
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="#" class="nav-link active" data-screen="discover-screen"><i class="fas fa-map"></i> Map</a>
+        <a href="#" class="nav-link" data-screen="discover-screen"><i class="fas fa-star"></i> Discover</a>
+        <a href="#" class="nav-link" data-screen="detail-screen"><i class="fas fa-image"></i> Gallery</a>
+        <a href="#" class="nav-link" data-screen="journal-screen"><i class="fas fa-book"></i> Journal</a>
+        <a href="#" class="nav-link" data-screen="chatbot-screen"><i class="fas fa-robot"></i> Help</a>
+    </nav>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- 1. SETUP DESKTOP NAVIGATION ---
+            // Define the HTML for the desktop navigation bar
+            const desktopNavHtml = `
+                <div class="desktop-nav">
+                    <a href="#" class="nav-link-desktop" data-screen="discover-screen">Discover</a>
+                    <a href="#" class="nav-link-desktop" data-screen="detail-screen">Gallery</a>
+                    <a href="#" class="nav-link-desktop" data-screen="journal-screen">Journal</a>
+                    <a href="#" class="nav-link-desktop" data-screen="chatbot-screen">Help</a>
+                </div>
+            `;
+            // Inject the desktop navigation into the header area for desktop viewports
+            if (window.matchMedia("(min-width: 768px)").matches) {
+                const header = document.querySelector('.page-header') || document.querySelector('.location-header');
+                if (header) {
+                    header.insertAdjacentHTML('beforeend', desktopNavHtml);
+                }
+            }
+            
+            // --- 2. SCREEN NAVIGATION LOGIC (Combined Mobile/Desktop) ---
+            function showScreen(targetId) {
+                // Hide all screens
+                document.querySelectorAll('.screen').forEach(screen => {
+                    screen.classList.remove('active');
+                });
+                // Show the target screen
+                document.getElementById(targetId).classList.add('active');
+                
+                // Update active Mobile nav link
+                document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+                document.querySelectorAll(`.nav-link[data-screen="${targetId}"]`).forEach(link => link.classList.add('active'));
+                
+                // Update active Desktop nav link
+                document.querySelectorAll('.nav-link-desktop').forEach(link => link.classList.remove('active'));
+                document.querySelectorAll(`.nav-link-desktop[data-screen="${targetId}"]`).forEach(link => link.classList.add('active'));
+            }
+            
+            // Add listeners to navigation links (Mobile & Desktop)
+            document.querySelectorAll('.bottom-nav, .desktop-nav').forEach(container => {
+                if (container) { // Check if the container exists
+                    container.addEventListener('click', (e) => {
+                        if (e.target.closest('a')) {
+                            e.preventDefault();
+                            const link = e.target.closest('a');
+                            const screenId = link.getAttribute('data-screen');
+                            if (screenId) {
+                                showScreen(screenId);
+                            }
+                        }
+                    });
+                }
+            });
+
+            // --- 3. MULTILINGUAL TOGGLE LOGIC ---
+            let isEnglish = true;
+            const englishText = "The Lahore Fort, known locally as Shahi Qila, is a citadel in the city of Lahore, Pakistan. The fortress is located at the northern end of the Walled City of Lahore, and is widely regarded as one of the most beautiful and significant architectural wonders of the Mughal Empire.";
+            const urduText = "قلعہ لاہور جو مقامی طور پر شہی قلعہ کے نام سے جانا جاتا ہے، پاکستان کے شہر لاہور میں واقع ایک قلعہ ہے۔ یہ قلعہ لاہور کے اندرونی شہر کے شمالی سرے پر واقع ہے، اور اسے مغل سلطنت کے خوبصورت اور اہم ترین تعمیراتی عجوبوں میں سے ایک سمجھا جاتا ہے۔";
+
+            window.toggleLanguage = function() { // Expose to global scope for onclick attribute
+                const siteName = document.getElementById('site-name');
+                const description = document.getElementById('description');
+                const langText = document.getElementById('lang-text');
+                
+                isEnglish = !isEnglish;
+                if (isEnglish) {
+                    siteName.textContent = siteName.getAttribute('data-en');
+                    description.textContent = englishText;
+                    langText.innerHTML = 'URDU | **ENGLISH**';
+                } else {
+                    siteName.textContent = siteName.getAttribute('data-ur');
+                    description.textContent = urduText;
+                    langText.innerHTML = '**اردو** | ENGLISH';
+                }
+            }
+            
+            // --- 4. THEN & NOW SLIDER LOGIC ---
+            const sliderWrapper = document.getElementById('slider-screen');
+            const container = document.querySelector('.comparison-container');
+            const thenImage = document.querySelector('.then-image');
+            const handle = document.querySelector('.slider-handle');
+            let isDragging = false;
+            
+            window.showSlider = function() { sliderWrapper.classList.add('visible'); }
+            window.hideSlider = function() { 
+                sliderWrapper.classList.remove('visible');
+                // Reset slider position 
+                thenImage.style.width = '50%';
+                handle.style.left = '50%';
+            }
+            
+            // Slider Drag Functionality
+            const startDrag = (e) => {
+                e.preventDefault();
+                isDragging = true;
+            };
+
+            const dragMove = (e) => {
+                if (!isDragging || !sliderWrapper.classList.contains('visible')) return;
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const rect = container.getBoundingClientRect();
+                let newX = clientX - rect.left;
+
+                if (newX < 0) newX = 0;
+                if (newX > rect.width) newX = rect.width;
+
+                thenImage.style.width = `${newX}px`;
+                handle.style.left = `${newX}px`;
+            };
+
+            const stopDrag = () => { isDragging = false; };
+
+            container.addEventListener('mousedown', startDrag);
+            document.addEventListener('mousemove', dragMove);
+            document.addEventListener('mouseup', stopDrag);
+            container.addEventListener('touchstart', startDrag);
+            document.addEventListener('touchmove', dragMove);
+            container.addEventListener('touchend', stopDrag);
+            
+            // Initialize the first screen
+            showScreen('discover-screen');
+        });
+    </script>
+</body>
+</html>
